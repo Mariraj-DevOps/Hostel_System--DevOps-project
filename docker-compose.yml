@@ -1,0 +1,101 @@
+services:
+
+  postgres:
+    image: postgres:17
+    container_name: postgres
+    environment:
+      POSTGRES_DB: hosteldb
+      POSTGRES_USER: hosteluser
+      POSTGRES_PASSWORD: hostelpass
+
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+  auth-service:
+    build:
+      context: ./backend
+      dockerfile: services/auth-service/Dockerfile
+    image: auth-service:v1
+    environment:
+      DATABASE_URL: postgresql://hosteluser:hostelpass@postgres:5432/hosteldb
+      JWT_SECRET: "mysecret"
+    ports:
+      - "3002:3002"
+    depends_on:
+      - postgres
+
+  user-service:
+    build:
+      context: ./backend
+      dockerfile: services/user-service/Dockerfile
+    image: user-service:v1
+    environment:
+      DATABASE_URL: postgresql://hosteluser:hostelpass@postgres:5432/hosteldb
+      JWT_SECRET: "mysecret"
+    ports:
+      - "3003:3003"
+    depends_on:
+      - postgres
+
+  hostel-service:
+    build:
+      context: ./backend
+      dockerfile: services/hostel-service/Dockerfile
+    image: hostel-service:v1
+    environment:
+      DATABASE_URL: postgresql://hosteluser:hostelpass@postgres:5432/hosteldb
+      JWT_SECRET: "mysecret"
+    ports:
+      - "3004:3004"
+    depends_on:
+      - postgres
+
+  attendance-reports-service:
+    build:
+      context: ./backend
+      dockerfile: services/attendance-reports-service/Dockerfile
+    image: attendance-reports-service:v1
+    environment:
+      DATABASE_URL: postgresql://hosteluser:hostelpass@postgres:5432/hosteldb
+      JWT_SECRET: "mysecret"
+    ports:
+      - "3005:3005"
+    depends_on:
+      - postgres
+
+  complaints-service:
+    build:
+      context: ./backend
+      dockerfile: services/complaints-service/Dockerfile
+    image: complaints-service:v1
+    environment:
+      DATABASE_URL: postgresql://hosteluser:hostelpass@postgres:5432/hosteldb
+      JWT_SECRET: "mysecret"
+    ports:
+      - "3006:3006"
+    depends_on:
+      - postgres
+
+  api-gateway:
+    build:
+      context: ./backend
+      dockerfile: services/api-gateway/Dockerfile
+    image: api-gateway:v1
+    ports:
+      - "3001:3001"
+    depends_on:
+      - auth-service
+      - user-service
+      - hostel-service
+      - attendance-reports-service
+      - complaints-service
+
+  frontend:
+    image: hostel-frontend:v1
+    ports:
+      - "90:80"
+    depends_on:
+      - api-gateway
+
+volumes:
+  postgres-data:

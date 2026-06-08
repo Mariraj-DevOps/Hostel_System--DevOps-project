@@ -1,0 +1,19 @@
+{
+  "name": "hostel-backend-orchestrator",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Backend orchestrator for microservices architecture",
+  "scripts": {
+    "dev": "node orchestrate.js",
+    "dev:services": "node orchestrate.js",
+    "migrate": "cd services/auth-service && npx prisma migrate dev",
+    "seed": "cd services/auth-service && npx prisma db seed",
+    "studio": "cd services/auth-service && npx prisma studio"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.7.0",
+    "prisma": "^5.7.0",
+    "bcryptjs": "^2.4.3"
+  },
+  "devDependencies": {}
+}
