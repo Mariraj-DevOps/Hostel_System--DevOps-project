@@ -201,6 +201,12 @@ const Hostels = () => {
     setShowRoomModal(true);
   };
 
+  const openAddHostelModal = () => {
+    setEditingHostel(null);
+    setFormData({ name: '', location: '' });
+    setShowHostelModal(true);
+  };
+
   if (user?.role !== 'ADMIN') {
     return (
       <div className="text-center py-8">
@@ -225,6 +231,13 @@ const Hostels = () => {
           <p className="text-gray-600">Manage hostels and their rooms</p>
         </div>
         <div className="flex space-x-3">
+          <button
+            onClick={openAddHostelModal}
+            className="flex items-center space-x-2 bg-gray-100 bg-opacity-80 backdrop-blur-sm hover:bg-opacity-100 transition-all duration-300 border border-white border-opacity-60 px-4 py-2 rounded-xl"
+          >
+            <Plus className="h-4 w-4" />
+            <span>Add Hostel</span>
+          </button>
           <button
             onClick={openAddRoomModal}
             className="flex items-center space-x-2 bg-gray-100 bg-opacity-80 backdrop-blur-sm hover:bg-opacity-100 transition-all duration-300 border border-white border-opacity-60 px-4 py-2 rounded-xl"
