@@ -6,7 +6,7 @@
  * The gateway routes requests to individual services
  */
 
-export const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:3001/api';
+export const API_BASE = import.meta.env.VITE_API_BASE || 'http://api.local/api';
 
 export const config = {
   api: {
