@@ -13,7 +13,7 @@ RUN npm install
 COPY prisma ./prisma/
 
 # Copy shared package
-COPY shared ./shared/
+COPY shared backend/shared/
 WORKDIR /app/shared
 RUN npm install
 
