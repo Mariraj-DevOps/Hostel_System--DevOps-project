@@ -12,11 +12,6 @@ RUN npm install
 # Copy prisma schema for client generation
 COPY prisma ./prisma/
 
-# Copy shared package
-COPY backend/shared ./shared/
-WORKDIR /app/shared
-RUN npm install
-
 # Copy service package
 WORKDIR /app/services/api-gateway
 COPY services/api-gateway/package*.json ./
