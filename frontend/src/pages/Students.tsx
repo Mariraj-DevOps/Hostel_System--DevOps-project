@@ -63,7 +63,7 @@ const Students = () => {
       };
 
       // For warden, only fetch students from their assigned hostel
-      const studentsUrl = user?.role === 'WARDEN' 
+      const studentsUrl = user?.role === 'WARDEN'
         ? `${API_BASE}/students?hostelId=${user.warden?.hostelId || ''}`
         : `${API_BASE}/students`;
 
@@ -91,15 +91,15 @@ const Students = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    
+
     try {
       const token = localStorage.getItem('token');
-      const url = editingStudent 
+      const url = editingStudent
         ? `${API_BASE}/students/${editingStudent.id}`
         : `${API_BASE}/students`;
-      
+
       const method = editingStudent ? 'PUT' : 'POST';
-      
+
       const response = await fetch(url, {
         method,
         headers: {
@@ -217,11 +217,11 @@ const Students = () => {
   const getAvailableRooms = (hostelId: string) => {
     const hostel = hostels.find(h => h.id === hostelId);
     if (!hostel) return [];
-    
+
     return hostel.rooms.filter(room => {
-      const currentStudentInRoom = editingStudent && 
+      const currentStudentInRoom = editingStudent &&
         editingStudent.room?.id === room.id;
-      
+
       return currentStudentInRoom || room.students.length < room.capacity;
     });
   };
@@ -229,16 +229,16 @@ const Students = () => {
   // Filter students based on selected hostel and search term
   const filteredStudents = students.filter(student => {
     const matchesHostel = !filterHostelId || student.hostel?.id === filterHostelId;
-    const matchesSearch = !searchTerm || 
+    const matchesSearch = !searchTerm ||
       student.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       student.admissionNo?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       student.user.email.toLowerCase().includes(searchTerm.toLowerCase());
-    
+
     return matchesHostel && matchesSearch;
   });
 
   // Get hostels available for the current user
-  const availableHostels = user?.role === 'WARDEN' 
+  const availableHostels = user?.role === 'WARDEN'
     ? hostels.filter(h => h.id === user.warden?.hostelId)
     : hostels;
 
@@ -259,13 +259,13 @@ const Students = () => {
             {user?.role === 'WARDEN' ? 'Students in My Hostel' : 'Students Management'}
           </h1>
           <p className="text-orange-700 mt-1">
-            {user?.role === 'WARDEN' 
-              ? 'View student details and information' 
+            {user?.role === 'WARDEN'
+              ? 'View student details and information'
               : 'Manage student records and room assignments'
             }
           </p>
         </div>
-        
+
         {user?.role === 'ADMIN' && (
           <button
             onClick={() => {
@@ -358,7 +358,7 @@ const Students = () => {
                 >
                   <Eye className="h-4 w-4" />
                 </button>
-                
+
                 {/* Admin-only actions */}
                 {user?.role === 'ADMIN' && (
                   <>
@@ -387,7 +387,7 @@ const Students = () => {
                 )}
               </div>
             </div>
-            
+
             <h3 className="font-semibold text-orange-900 mb-2 text-lg">{student.name}</h3>
             <p className="text-sm text-orange-700 mb-1">{student.user.email}</p>
             {student.admissionNo && (
@@ -396,7 +396,7 @@ const Students = () => {
             {student.phone && (
               <p className="text-sm text-orange-700 mb-2">{student.phone}</p>
             )}
-            
+
             <div className="space-y-2 text-sm mt-4">
               {student.hostel && (
                 <div className="flex items-center space-x-2 text-orange-600">
@@ -433,7 +433,7 @@ const Students = () => {
           <Users className="h-16 w-16 text-orange-300 mx-auto mb-4" />
           <h3 className="text-lg font-medium text-orange-900 mb-2">No students found</h3>
           <p className="text-orange-700">
-            {searchTerm || filterHostelId 
+            {searchTerm || filterHostelId
               ? 'Try adjusting your search or filter criteria'
               : 'No students available'
             }
@@ -456,28 +456,28 @@ const Students = () => {
                 </button>
               </div>
             </div>
-            
+
             <div className="p-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Personal Information */}
                 <div className="space-y-4">
                   <h3 className="text-lg font-semibold text-orange-900 border-b pb-2">Personal Information</h3>
-                  
+
                   <div>
                     <label className="block text-sm font-medium text-gray-600">Full Name</label>
                     <p className="text-lg text-gray-900">{selectedStudent.name}</p>
                   </div>
-                  
+
                   <div>
                     <label className="block text-sm font-medium text-gray-600">Email</label>
                     <p className="text-gray-900">{selectedStudent.user.email}</p>
                   </div>
-                  
+
                   <div>
                     <label className="block text-sm font-medium text-gray-600">Phone</label>
                     <p className="text-gray-900">{selectedStudent.phone || 'Not provided'}</p>
                   </div>
-                  
+
                   {selectedStudent.admissionNo && (
                     <div>
                       <label className="block text-sm font-medium text-gray-600">Admission Number</label>
@@ -489,7 +489,7 @@ const Students = () => {
                 {/* Hostel Information */}
                 <div className="space-y-4">
                   <h3 className="text-lg font-semibold text-orange-900 border-b pb-2">Hostel Information</h3>
-                  
+
                   <div>
                     <label className="block text-sm font-medium text-gray-600">Hostel</label>
                     <p className="text-gray-900">
@@ -501,7 +501,7 @@ const Students = () => {
                       ) : 'Not assigned'}
                     </p>
                   </div>
-                  
+
                   <div>
                     <label className="block text-sm font-medium text-gray-600">Room</label>
                     <p className="text-gray-900">
@@ -519,7 +519,7 @@ const Students = () => {
                 {(selectedStudent.guardianName || selectedStudent.guardianContact) && (
                   <div className="md:col-span-2 space-y-4">
                     <h3 className="text-lg font-semibold text-orange-900 border-b pb-2">Guardian Information</h3>
-                    
+
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {selectedStudent.guardianName && (
                         <div>
@@ -527,7 +527,7 @@ const Students = () => {
                           <p className="text-gray-900">{selectedStudent.guardianName}</p>
                         </div>
                       )}
-                      
+
                       {selectedStudent.guardianContact && (
                         <div>
                           <label className="block text-sm font-medium text-gray-600">Guardian Contact</label>
@@ -574,13 +574,13 @@ const Students = () => {
             <h2 className="text-xl font-bold text-orange-900 mb-4">
               {editingStudent ? 'Edit Student' : 'Add New Student'}
             </h2>
-            
+
             {error && (
               <div className="bg-red-100 border border-red-400 text-red-700 px-3 py-2 rounded mb-4">
                 {error}
               </div>
             )}
-            
+
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-orange-900 mb-1">Name</label>
@@ -592,7 +592,7 @@ const Students = () => {
                   required
                 />
               </div>
-              
+
               <div>
                 <label className="block text-sm font-medium text-orange-900 mb-1">Email</label>
                 <input
@@ -609,7 +609,7 @@ const Students = () => {
                   </p>
                 )}
               </div>
-              
+
               <div>
                 <label className="block text-sm font-medium text-orange-900 mb-1">Phone</label>
                 <input
@@ -619,7 +619,7 @@ const Students = () => {
                   className="w-full px-3 py-2 border border-orange-200 rounded-lg focus:ring-2 focus:ring-orange-500 bg-orange-50"
                 />
               </div>
-              
+
               <div>
                 <label className="block text-sm font-medium text-orange-900 mb-1">Hostel</label>
                 <select
@@ -633,7 +633,7 @@ const Students = () => {
                   ))}
                 </select>
               </div>
-              
+
               <div>
                 <label className="block text-sm font-medium text-orange-900 mb-1">Room</label>
                 <select
@@ -650,7 +650,7 @@ const Students = () => {
                   ))}
                 </select>
               </div>
-              
+
               <div className="flex justify-end space-x-3 mt-6">
                 <button
                   type="button"
@@ -681,13 +681,13 @@ const Students = () => {
             <h2 className="text-xl font-bold text-orange-900 mb-4">
               Change Password for {passwordStudent.name}
             </h2>
-            
+
             {error && (
               <div className="bg-red-100 border border-red-400 text-red-700 px-3 py-2 rounded mb-4">
                 {error}
               </div>
             )}
-            
+
             <form onSubmit={handlePasswordUpdate} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-orange-900 mb-1">
@@ -711,7 +711,7 @@ const Students = () => {
                   </button>
                 </div>
               </div>
-              
+
               <div>
                 <label className="block text-sm font-medium text-orange-900 mb-1">
                   Confirm New Password
@@ -734,14 +734,14 @@ const Students = () => {
                   </button>
                 </div>
               </div>
-              
+
               <div className="bg-orange-50 border border-orange-200 rounded-lg p-3">
                 <p className="text-sm text-orange-700">
                   <strong>Note:</strong> The student will need to use this new password to login.
                   Make sure to communicate the new password securely.
                 </p>
               </div>
-              
+
               <div className="flex justify-end space-x-3 mt-6">
                 <button
                   type="button"

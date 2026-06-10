@@ -53,29 +53,33 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const fetchUser = async (token: string) => {
-    try {
-      const response = await fetch(`${API_BASE}/auth/me`, {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-      });
+  try {
+    const response = await fetch(`${API_BASE}/auth/me`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+    });
 
-      if (response.ok) {
-        const userData = await response.json();
-        setUser(userData);
-      } else {
-        localStorage.removeItem('token');
-      }
-    } catch (error) {
-      console.error('Error fetching user:', error);
+    if (!response.ok) {
       localStorage.removeItem('token');
-    } finally {
-      setLoading(false);
+      setUser(null);
+      return;
     }
-  };
+
+    const userData = await response.json();
+    setUser(userData);
+  } catch (error) {
+    console.error('Error fetching user:', error);
+    localStorage.removeItem('token');
+    setUser(null);
+  } finally {
+    setLoading(false);
+  }
+};
 
   const login = async (email: string, password: string) => {
+  try {
     const response = await fetch(`${API_BASE}/auth/login`, {
       method: 'POST',
       headers: {
@@ -90,9 +94,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     const { token, user } = await response.json();
+
     localStorage.setItem('token', token);
     setUser(user);
-  };
+  } catch (err) {
+    console.error('Login error:', err);
+    throw err;
+  }
+};
 
   const logout = () => {
     localStorage.removeItem('token');

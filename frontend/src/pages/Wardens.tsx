@@ -7,14 +7,14 @@ interface Warden {
   id: string;
   name: string;
   phone: string;
-  user: { 
+  user: {
     email: string;
     createdAt: string;
   };
-  hostel?: { 
-    id: string; 
-    name: string; 
-    location: string; 
+  hostel?: {
+    id: string;
+    name: string;
+    location: string;
   };
 }
 
@@ -89,15 +89,15 @@ const Wardens = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    
+
     try {
       const token = localStorage.getItem('token');
-      const url = editingWarden 
+      const url = editingWarden
         ? `${API_BASE}/wardens/${editingWarden.id}`
         : `${API_BASE}/wardens`;
-      
+
       const method = editingWarden ? 'PUT' : 'POST';
-      
+
       const response = await fetch(url, {
         method,
         headers: {
@@ -217,15 +217,15 @@ const Wardens = () => {
 
   // Filter wardens based on search term and hostel filter
   const filteredWardens = wardens.filter(warden => {
-    const matchesSearch = !searchTerm || 
+    const matchesSearch = !searchTerm ||
       warden.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       warden.user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
       warden.phone?.toLowerCase().includes(searchTerm.toLowerCase());
-    
-    const matchesHostel = !filterHostelId || 
+
+    const matchesHostel = !filterHostelId ||
       warden.hostel?.id === filterHostelId ||
       (!warden.hostel && filterHostelId === 'unassigned');
-    
+
     return matchesSearch && matchesHostel;
   });
 
@@ -245,7 +245,7 @@ const Wardens = () => {
           <h1 className="text-2xl font-bold text-orange-900">Wardens Management</h1>
           <p className="text-orange-700 mt-1">Manage wardens and assign them to hostels</p>
         </div>
-        
+
         <button
           onClick={() => {
             setEditingWarden(null);
@@ -359,13 +359,13 @@ const Wardens = () => {
                 </button>
               </div>
             </div>
-            
+
             <h3 className="font-semibold text-orange-900 mb-2 text-lg">{warden.name}</h3>
             <p className="text-sm text-orange-700 mb-1">{warden.user.email}</p>
             {warden.phone && (
               <p className="text-sm text-orange-700 mb-2">{warden.phone}</p>
             )}
-            
+
             <div className="space-y-2 text-sm mt-4">
               {warden.hostel ? (
                 <div className="flex items-center space-x-2 text-orange-600">
@@ -378,7 +378,7 @@ const Wardens = () => {
                   <span>Not assigned</span>
                 </div>
               )}
-              
+
               {warden.hostel?.location && (
                 <div className="flex items-center space-x-2 text-orange-600">
                   <MapPin className="h-4 w-4" />
@@ -402,7 +402,7 @@ const Wardens = () => {
           <Shield className="h-16 w-16 text-orange-300 mx-auto mb-4" />
           <h3 className="text-lg font-medium text-orange-900 mb-2">No wardens found</h3>
           <p className="text-orange-700">
-            {searchTerm || filterHostelId 
+            {searchTerm || filterHostelId
               ? 'Try adjusting your search or filter criteria'
               : 'No wardens available'
             }
@@ -425,28 +425,28 @@ const Wardens = () => {
                 </button>
               </div>
             </div>
-            
+
             <div className="p-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Personal Information */}
                 <div className="space-y-4">
                   <h3 className="text-lg font-semibold text-orange-900 border-b pb-2">Personal Information</h3>
-                  
+
                   <div>
                     <label className="block text-sm font-medium text-gray-600">Full Name</label>
                     <p className="text-lg text-gray-900">{selectedWarden.name}</p>
                   </div>
-                  
+
                   <div>
                     <label className="block text-sm font-medium text-gray-600">Email</label>
                     <p className="text-gray-900">{selectedWarden.user.email}</p>
                   </div>
-                  
+
                   <div>
                     <label className="block text-sm font-medium text-gray-600">Phone</label>
                     <p className="text-gray-900">{selectedWarden.phone || 'Not provided'}</p>
                   </div>
-                  
+
                   <div>
                     <label className="block text-sm font-medium text-gray-600">Role</label>
                     <p className="text-gray-900 flex items-center space-x-2">
@@ -459,7 +459,7 @@ const Wardens = () => {
                 {/* Assignment Information */}
                 <div className="space-y-4">
                   <h3 className="text-lg font-semibold text-orange-900 border-b pb-2">Assignment Information</h3>
-                  
+
                   <div>
                     <label className="block text-sm font-medium text-gray-600">Assigned Hostel</label>
                     <p className="text-gray-900">
@@ -471,7 +471,7 @@ const Wardens = () => {
                       ) : 'Not assigned'}
                     </p>
                   </div>
-                  
+
                   {selectedWarden.hostel?.location && (
                     <div>
                       <label className="block text-sm font-medium text-gray-600">Hostel Location</label>
@@ -483,7 +483,7 @@ const Wardens = () => {
                       </p>
                     </div>
                   )}
-                  
+
                   <div>
                     <label className="block text-sm font-medium text-gray-600">Joined Date</label>
                     <p className="text-gray-900">
@@ -530,13 +530,13 @@ const Wardens = () => {
             <h2 className="text-xl font-bold text-orange-900 mb-4">
               {editingWarden ? 'Edit Warden' : 'Add New Warden'}
             </h2>
-            
+
             {error && (
               <div className="bg-red-100 border border-red-400 text-red-700 px-3 py-2 rounded mb-4">
                 {error}
               </div>
             )}
-            
+
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-orange-900 mb-1">Name</label>
@@ -548,7 +548,7 @@ const Wardens = () => {
                   required
                 />
               </div>
-              
+
               <div>
                 <label className="block text-sm font-medium text-orange-900 mb-1">Email</label>
                 <input
@@ -565,7 +565,7 @@ const Wardens = () => {
                   </p>
                 )}
               </div>
-              
+
               <div>
                 <label className="block text-sm font-medium text-orange-900 mb-1">Phone</label>
                 <input
@@ -575,7 +575,7 @@ const Wardens = () => {
                   className="w-full px-3 py-2 border border-orange-200 rounded-lg focus:ring-2 focus:ring-orange-500 bg-orange-50"
                 />
               </div>
-              
+
               <div>
                 <label className="block text-sm font-medium text-orange-900 mb-1">Assign to Hostel</label>
                 <select
@@ -591,7 +591,7 @@ const Wardens = () => {
                   ))}
                 </select>
               </div>
-              
+
               {!editingWarden && (
                 <div>
                   <label className="block text-sm font-medium text-orange-900 mb-1">
@@ -607,7 +607,7 @@ const Wardens = () => {
                   />
                 </div>
               )}
-              
+
               <div className="flex justify-end space-x-3 mt-6">
                 <button
                   type="button"
@@ -638,13 +638,13 @@ const Wardens = () => {
             <h2 className="text-xl font-bold text-orange-900 mb-4">
               Change Password for {passwordWarden.name}
             </h2>
-            
+
             {error && (
               <div className="bg-red-100 border border-red-400 text-red-700 px-3 py-2 rounded mb-4">
                 {error}
               </div>
             )}
-            
+
             <form onSubmit={handlePasswordUpdate} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-orange-900 mb-1">
@@ -668,7 +668,7 @@ const Wardens = () => {
                   </button>
                 </div>
               </div>
-              
+
               <div>
                 <label className="block text-sm font-medium text-orange-900 mb-1">
                   Confirm New Password
@@ -691,14 +691,14 @@ const Wardens = () => {
                   </button>
                 </div>
               </div>
-              
+
               <div className="bg-orange-50 border border-orange-200 rounded-lg p-3">
                 <p className="text-sm text-orange-700">
                   <strong>Note:</strong> The warden will need to use this new password to login.
                   Make sure to communicate the new password securely.
                 </p>
               </div>
-              
+
               <div className="flex justify-end space-x-3 mt-6">
                 <button
                   type="button"

@@ -1,85 +1,59 @@
-// backend/services/api-gateway/server.js
-import express from 'express';
-import cors from 'cors';
-import { createProxyMiddleware } from 'http-proxy-middleware';
-import { SERVICES, PORTS, SERVICE_ROUTES } from '@hostel/shared';
+/**
+ * Application Configuration
+ */
 
-const app = express();
-const PORT = PORTS.API_GATEWAY;
+export const API_BASE =
+  import.meta.env.VITE_API_BASE || 'http://api.local/api';
 
-// Middleware
-app.use(cors());
+export const config = {
+  api: {
+    baseURL: API_BASE,
+  },
 
-// Health check
-app.get('/api/health', (req, res) => {
-  res.json({ 
-    status: 'OK', 
-    service: 'API Gateway',
-    timestamp: new Date().toISOString(),
-    services: {
-      auth: `${SERVICES.AUTH}/health`,
-      user: `${SERVICES.USER}/health`,
-      hostel: `${SERVICES.HOSTEL}/health`,
-      attendance_reports: `${SERVICES.ATTENDANCE_REPORTS}/health`,
-      complaints: `${SERVICES.COMPLAINTS}/health`,
-    }
-  });
-});
+  /**
+   * IMPORTANT:
+   * API Gateway routes:
+   * /api/auth → Auth Service
+   * /api/students → User Service
+   * /api/wardens → User Service
+   * /api/hostels → Hostel Service
+   * /api/attendance → Attendance Service
+   * /api/reports → Reports Service
+   * /api/complaints → Complaints Service
+   */
 
-// Route proxy factory
-const createProxy = (pathFilter, target, rewritePrefix) => {
-  return createProxyMiddleware({
-    pathFilter,
-    target,
-    changeOrigin: true,
-    pathRewrite: {
-      [`^${rewritePrefix}`]: '',
+  services: {
+    gateway: API_BASE,
+
+    auth: {
+      base: `${API_BASE}/auth`,
+      login: `${API_BASE}/auth/login`,
+      register: `${API_BASE}/auth/register`,
+      logout: `${API_BASE}/auth/logout`,
+      me: `${API_BASE}/auth/me`,
     },
-    onError: (err, req, res) => {
-      console.error(`Proxy error for ${target}:`, err);
-      res.status(503).json({ 
-        error: 'Service unavailable',
-        message: err.message 
-      });
+
+    users: {
+      base: `${API_BASE}/students`,
     },
-  });
+
+    wardens: {
+      base: `${API_BASE}/wardens`,
+    },
+
+    hostels: {
+      base: `${API_BASE}/hostels`,
+    },
+
+    attendanceReports: {
+      base: `${API_BASE}/attendance`,
+      reports: `${API_BASE}/reports`,
+    },
+
+    complaints: {
+      base: `${API_BASE}/complaints`,
+    },
+  },
 };
 
-// Setup routes
-app.use(createProxy('/api/auth', SERVICES.AUTH, '/api/auth'));
-app.use(createProxy('/api/students', SERVICES.USER, '/api'));
-app.use(createProxy('/api/wardens', SERVICES.USER, '/api'));
-app.use(createProxy('/api/hostels', SERVICES.HOSTEL, '/api/hostels'));
-app.use(createProxy('/api/attendance', SERVICES.ATTENDANCE_REPORTS, '/api'));
-app.use(createProxy('/api/reports', SERVICES.ATTENDANCE_REPORTS, '/api'));
-app.use(createProxy('/api/complaints', SERVICES.COMPLAINTS, '/api/complaints'));
-
-// Error handling middleware
-app.use((error, req, res, next) => {
-  console.error('API Gateway error:', error);
-  res.status(500).json({ 
-    error: 'API Gateway error', 
-    message: error.message 
-  });
-});
-
-// 404 handler
-app.use((req, res) => {
-  res.status(404).json({ error: 'API Gateway Route not found' });
-});
-
-// Start server
-app.listen(PORT, () => {
-  console.log(`🚀 API Gateway running on port ${PORT}`);
-  console.log(`Services:`);
-  console.log(`  Auth Service: ${SERVICES.AUTH}`);
-  console.log(`  User Service: ${SERVICES.USER}`);
-  console.log(`  Hostel Service: ${SERVICES.HOSTEL}`);
-  console.log(`  Attendance & Reports Service: ${SERVICES.ATTENDANCE_REPORTS}`);
-  console.log(`  Complaints Service: ${SERVICES.COMPLAINTS}`);
-});
-
-process.on('SIGINT', () => {
-  console.log('API Gateway shutting down...');
-  process.exit(0);
-});
+export default config;
