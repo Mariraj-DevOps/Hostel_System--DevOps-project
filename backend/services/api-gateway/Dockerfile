@@ -1,56 +1,27 @@
-# Build stage
-FROM node:22-alpine AS builder
+# API Gateway Dockerfile (PRODUCTION READY)
 
-RUN apk add --no-cache openssl libc6-compat
+FROM node:20-alpine
 
+# Set working directory
 WORKDIR /app
 
-# Copy root configurations
-COPY package*.json ./
-RUN npm install
+# Install dependencies for native builds (sometimes needed for Prisma/shared)
+RUN apk add --no-cache libc6-compat
 
-# Copy prisma schema for client generation
-COPY prisma ./prisma/
-
-# Copy shared package
-COPY shared ./shared/
-WORKDIR /app/shared
-RUN npm install
-
-# Copy service package
-WORKDIR /app/services/api-gateway
-COPY services/api-gateway/package*.json ./
-RUN npm install
-
-# Generate Prisma Client
-WORKDIR /app
-RUN DATABASE_URL="postgresql://user:pass@localhost:5432/db" npx prisma generate --schema=./prisma/schema.prisma
-
-# Final production stage
-FROM node:22-alpine
-
-WORKDIR /app
-RUN apk add --no-cache openssl libc6-compat
-
-# Copy shared source
-COPY shared ./shared
-
-# Copy service source
-COPY services/api-gateway ./services/api-gateway
-
-# Copy root package files
+# Copy package files first (better caching)
 COPY package*.json ./
 
-# Install only production dependencies
-RUN npm install --omit=dev && \
-    cd shared && npm install --omit=dev && \
-    cd ../services/api-gateway && npm install --omit=dev
+# Install dependencies (including shared workspace)
+RUN npm install
 
-# Copy generated Prisma client from builder
-COPY --from=builder /app/shared/src/generated-client ./shared/src/generated-client
+# Copy all source code (including shared + prisma if needed at build time)
+COPY . .
 
-WORKDIR /app/services/api-gateway
+# If shared is a local workspace, ensure it builds (optional safety)
+# RUN npm run build (only if you have build step)
 
+# Expose API Gateway port
 EXPOSE 3001
 
+# Start server
 CMD ["node", "server.js"]
