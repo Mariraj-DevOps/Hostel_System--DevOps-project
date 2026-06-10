@@ -1,0 +1,138 @@
+pipeline {
+    agent any
+
+    environment {
+        GIT_REPO = 'https://github.com/candycandymee-bit/Hostel_system.git'
+
+        HELM_REPO = 'https://github.com/candycandymee-bit/helm-repo.git'
+
+        DOCKER_REPO = 'candycandymee/attendance-reports-service'
+
+        IMAGE_TAG = "v${BUILD_NUMBER}"
+    }
+
+    stages {
+
+        stage('Checkout Source') {
+            steps {
+                git(
+                    branch: 'main',
+                    credentialsId: 'jenkins-hostel',
+                    url: "${GIT_REPO}"
+                )
+            }
+        }
+
+        stage('Check Changes') {
+            steps {
+                script {
+                    def changedFiles = sh(
+                        script: "git diff --name-only HEAD~1 HEAD",
+                        returnStdout: true
+                    ).trim()
+
+                    echo changedFiles
+
+                    if (!changedFiles.contains("backend/services/attendance-reports-service/")) {
+                        currentBuild.result = 'NOT_BUILT'
+                        error("No auth-service changes detected")
+                    }
+                }
+            }
+        }
+
+        stage('Verify Files') {
+            steps {
+                sh '''
+                pwd
+                ls -la
+                '''
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                dir('backend/services/attendance-reports-service/') {
+                sh """
+                docker build \
+                -t ${DOCKER_REPO}:${IMAGE_TAG} \
+                -t ${DOCKER_REPO}:latest \
+                .
+                """
+                }
+            }
+        }
+
+        stage('Docker Login') {
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'docker',
+                        usernameVariable: 'DOCKER_USER',
+                        passwordVariable: 'DOCKER_PASS'
+                    )
+                ]) {
+                    sh '''
+                    echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
+                    '''
+                }
+            }
+        }
+
+        stage('Push Image') {
+            steps {
+                sh """
+                docker push ${DOCKER_REPO}:${IMAGE_TAG}
+                docker push ${DOCKER_REPO}:latest
+                """
+            }
+        }
+
+        stage('Update Helm Repo') {
+            steps {
+                dir('helm-repo-workspace') {
+
+                    git(
+                        branch: 'main',
+                        credentialsId: 'jenkins-hostel',
+                        url: "${HELM_REPO}"
+                    )
+
+                    sh """
+                    sed -i 's|tag: .*|tag: ${IMAGE_TAG}|' attendance-service/values.yaml
+
+                    git config user.name "Jenkins"
+                    git config user.email "jenkins@local"
+
+                    git add attendance-service/values.yaml
+                    git commit -m "Update attendance-service image to ${IMAGE_TAG}" || true
+                    git push origin main
+                    """
+                }
+            }
+        }
+
+        stage('Cleanup') {
+            steps {
+                sh """
+                docker rmi ${DOCKER_REPO}:${IMAGE_TAG} || true
+                docker rmi ${DOCKER_REPO}:latest || true
+                """
+            }
+        }
+
+        
+    }
+
+    
+
+    post {
+        success {
+            echo 'Image successfully pushed to Docker Hub'
+        }
+
+        failure {
+            echo 'Pipeline failed'
+        }
+    }
+}
