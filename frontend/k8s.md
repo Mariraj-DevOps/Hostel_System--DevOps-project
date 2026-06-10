@@ -11,7 +11,7 @@ This document explains the root causes of the previous issues and provides a roa
 
 ### The 500 Internal Server Errors
 *   **Database In-Sync**: The database was newly created by Docker and lacked the necessary tables.
-*   **Missing Secrets**: The `JWT_SECRET` environment variable was missing from the service configurations, causing `jwt.sign()` to fail.
+*   **Missing Secrets**: The `JWT_SECRET` environment variable was missing from the service configurations, causing `jwt.sign()` to fail.oh luck
 
 ---
 
