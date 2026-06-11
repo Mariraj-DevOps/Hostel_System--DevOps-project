@@ -1,0 +1,24 @@
+# ConfigMap with internal Kubernetes service URLs for the API Gateway.
+# Service names match Helm release names in the hostel namespace.
+#
+# Apply:
+#   kubectl apply -f k8s/api-gateway-service-urls.yaml
+#
+# Then wire into the api-gateway Deployment:
+#   kubectl set env deployment/api-gateway -n hostel --from=configmap/api-gateway-service-urls
+#   kubectl rollout restart deployment/api-gateway -n hostel
+#
+# Verify after each new microservice is deployed:
+#   kubectl get svc -n hostel
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: api-gateway-service-urls
+  namespace: hostel
+data:
+  AUTH_SERVICE_URL: "http://auth-auth-service:3002"
+  USER_SERVICE_URL: "http://user-user-service:3003"
+  HOSTEL_SERVICE_URL: "http://hostel-hostel-service:3004"
+  ATTENDANCE_REPORTS_SERVICE_URL: "http://attendance-attendance-service:3005"
+  COMPLAINTS_SERVICE_URL: "http://complaints-complaints-service:3006"

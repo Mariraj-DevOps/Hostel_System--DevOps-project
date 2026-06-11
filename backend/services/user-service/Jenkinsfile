@@ -3,11 +3,10 @@ pipeline {
 
     environment {
         GIT_REPO = 'https://github.com/candycandymee-bit/Hostel_system.git'
-
         HELM_REPO = 'https://github.com/candycandymee-bit/helm-repo.git'
-
         DOCKER_REPO = 'candycandymee/user-service'
-
+        SERVICE_NAME = 'user-service'
+        HELM_VALUES = 'user-service/values.yaml'
         IMAGE_TAG = "v${BUILD_NUMBER}"
     }
 
@@ -31,11 +30,15 @@ pipeline {
                         returnStdout: true
                     ).trim()
 
-                    echo changedFiles
+                    echo "Changed files:\n${changedFiles}"
 
-                    if (!changedFiles.contains("backend/services/user-service/")) {
+                    def serviceChanged = changedFiles.contains("backend/services/${SERVICE_NAME}/")
+                    def sharedChanged = changedFiles.contains("backend/shared/")
+                    def prismaChanged = changedFiles.contains("backend/prisma/")
+
+                    if (!serviceChanged && !sharedChanged && !prismaChanged) {
                         currentBuild.result = 'NOT_BUILT'
-                        error("No auth-service changes detected")
+                        error("No ${SERVICE_NAME} changes detected")
                     }
                 }
             }
@@ -45,20 +48,21 @@ pipeline {
             steps {
                 sh '''
                 pwd
-                ls -la
+                ls -la backend/services/''' + "${SERVICE_NAME}" + '''/
                 '''
             }
         }
 
         stage('Build Docker Image') {
             steps {
-                dir('backend/services/user-service/') {
-                sh """
-                docker build \
-                -t ${DOCKER_REPO}:${IMAGE_TAG} \
-                -t ${DOCKER_REPO}:latest \
-                .
-                """
+                dir('backend') {
+                    sh """
+                    docker build \
+                        -f services/${SERVICE_NAME}/Dockerfile \
+                        -t ${DOCKER_REPO}:${IMAGE_TAG} \
+                        -t ${DOCKER_REPO}:latest \
+                        .
+                    """
                 }
             }
         }
@@ -91,23 +95,33 @@ pipeline {
         stage('Update Helm Repo') {
             steps {
                 dir('helm-repo-workspace') {
-
                     git(
                         branch: 'main',
                         credentialsId: 'jenkins-hostel',
                         url: "${HELM_REPO}"
                     )
 
-                    sh """
-                    sed -i 's|tag: .*|tag: ${IMAGE_TAG}|' user-service/values.yaml
+                    withCredentials([
+                        usernamePassword(
+                            credentialsId: 'jenkins-hostel',
+                            usernameVariable: 'GIT_USER',
+                            passwordVariable: 'GIT_PASS'
+                        )
+                    ]) {
+                        sh """
+                        sed -i 's|tag: .*|tag: ${IMAGE_TAG}|' ${HELM_VALUES}
 
-                    git config user.name "Jenkins"
-                    git config user.email "jenkins@local"
+                        git config user.name "Jenkins"
+                        git config user.email "jenkins@local"
 
-                    git add user-service/values.yaml
-                    git commit -m "Update user-service image to ${IMAGE_TAG}" || true
-                    git push origin main
-                    """
+                        git add ${HELM_VALUES}
+                        git commit -m "Update ${SERVICE_NAME} image to ${IMAGE_TAG}" || true
+
+                        git remote set-url origin https://${GIT_USER}:${GIT_PASS}@github.com/candycandymee-bit/helm-repo.git
+
+                        git push origin main
+                        """
+                    }
                 }
             }
         }
@@ -120,15 +134,11 @@ pipeline {
                 """
             }
         }
-
-        
     }
-
-    
 
     post {
         success {
-            echo 'Image successfully pushed to Docker Hub'
+            echo "${SERVICE_NAME} image successfully built and pushed + Helm updated"
         }
 
         failure {

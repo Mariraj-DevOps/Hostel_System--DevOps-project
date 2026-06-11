@@ -31,16 +31,17 @@ app.get('/api/health', (req, res) => {
 });
 
 /**
- * FIXED Proxy factory (NO pathRewrite)
+ * Proxy factory with path rewriting.
+ * External paths (/api/auth/login) are rewritten to each service's internal routes (/login).
  */
-const createProxy = (pathFilter, target) => {
+const createProxy = (pathFilter, target, pathRewrite) => {
   return createProxyMiddleware({
     pathFilter,
     target,
     changeOrigin: true,
-
+    pathRewrite,
     onError: (err, req, res) => {
-      console.error(`Proxy error for ${target}:`, err);
+      console.error(`Proxy error [${pathFilter}] -> ${target}:`, err.message);
       res.status(503).json({
         error: 'Service unavailable',
         message: err.message,
@@ -50,16 +51,15 @@ const createProxy = (pathFilter, target) => {
 };
 
 /**
- * Routes (FIXED)
- * IMPORTANT: No path rewriting
+ * Gateway routes -> upstream services
  */
-app.use(createProxy('/api/auth', SERVICES.AUTH));
-app.use(createProxy('/api/students', SERVICES.USER));
-app.use(createProxy('/api/wardens', SERVICES.USER));
-app.use(createProxy('/api/hostels', SERVICES.HOSTEL));
-app.use(createProxy('/api/attendance', SERVICES.ATTENDANCE_REPORTS));
-app.use(createProxy('/api/reports', SERVICES.ATTENDANCE_REPORTS));
-app.use(createProxy('/api/complaints', SERVICES.COMPLAINTS));
+app.use(createProxy('/api/auth', SERVICES.AUTH, { '^/api/auth': '' }));
+app.use(createProxy('/api/students', SERVICES.USER, { '^/api/students': '/students' }));
+app.use(createProxy('/api/wardens', SERVICES.USER, { '^/api/wardens': '/wardens' }));
+app.use(createProxy('/api/hostels', SERVICES.HOSTEL, { '^/api/hostels': '' }));
+app.use(createProxy('/api/attendance', SERVICES.ATTENDANCE_REPORTS, { '^/api/attendance': '/attendance' }));
+app.use(createProxy('/api/reports', SERVICES.ATTENDANCE_REPORTS, { '^/api/reports': '/reports' }));
+app.use(createProxy('/api/complaints', SERVICES.COMPLAINTS, { '^/api/complaints': '' }));
 
 /**
  * 404 handler (fallback)

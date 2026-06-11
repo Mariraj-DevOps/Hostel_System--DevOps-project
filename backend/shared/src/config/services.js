@@ -1,10 +1,14 @@
 // Service registry and constants
+// Override with env vars in Kubernetes when Helm release names differ (e.g. auth-auth-service).
+const serviceUrl = (envVar, host, port) =>
+  process.env[envVar] || `http://${host}:${port}`;
+
 export const SERVICES = {
-  AUTH: 'http://auth-service:3002',
-  USER: 'http://user-service:3003',
-  HOSTEL: 'http://hostel-service:3004',
-  ATTENDANCE_REPORTS: 'http://attendance-reports-service:3005',
-  COMPLAINTS: 'http://complaints-service:3006',
+  AUTH: serviceUrl('AUTH_SERVICE_URL', 'auth-service', 3002),
+  USER: serviceUrl('USER_SERVICE_URL', 'user-service', 3003),
+  HOSTEL: serviceUrl('HOSTEL_SERVICE_URL', 'hostel-service', 3004),
+  ATTENDANCE_REPORTS: serviceUrl('ATTENDANCE_REPORTS_SERVICE_URL', 'attendance-reports-service', 3005),
+  COMPLAINTS: serviceUrl('COMPLAINTS_SERVICE_URL', 'complaints-service', 3006),
 };
 
 export const PORTS = {

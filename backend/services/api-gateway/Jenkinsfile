@@ -3,11 +3,10 @@ pipeline {
 
     environment {
         GIT_REPO = 'https://github.com/candycandymee-bit/Hostel_system.git'
-
         HELM_REPO = 'https://github.com/candycandymee-bit/helm-repo.git'
-
         DOCKER_REPO = 'candycandymee/api-gateway'
-
+        SERVICE_NAME = 'api-gateway'
+        HELM_VALUES = 'api-gateway/values.yaml'
         IMAGE_TAG = "v${BUILD_NUMBER}"
     }
 
@@ -31,11 +30,14 @@ pipeline {
                         returnStdout: true
                     ).trim()
 
-                    echo changedFiles
+                    echo "Changed files:\n${changedFiles}"
 
-                    if (!changedFiles.contains("backend/services/api-gateway/")) {
+                    def serviceChanged = changedFiles.contains("backend/services/${SERVICE_NAME}/")
+                    def sharedChanged = changedFiles.contains("backend/shared/")
+
+                    if (!serviceChanged && !sharedChanged) {
                         currentBuild.result = 'NOT_BUILT'
-                        error("No api-gateway changes detected")
+                        error("No ${SERVICE_NAME} changes detected")
                     }
                 }
             }
@@ -45,7 +47,7 @@ pipeline {
             steps {
                 sh '''
                 pwd
-                ls -la
+                ls -la backend/services/''' + "${SERVICE_NAME}" + '''/
                 '''
             }
         }
@@ -53,13 +55,13 @@ pipeline {
         stage('Build Docker Image') {
             steps {
                 dir('backend') {
-                sh """
-                docker build \
-                -f services/api-gateway/Dockerfile \
-                -t ${DOCKER_REPO}:${IMAGE_TAG} \
-                -t ${DOCKER_REPO}:latest \
-                .
-                """
+                    sh """
+                    docker build \
+                        -f services/${SERVICE_NAME}/Dockerfile \
+                        -t ${DOCKER_REPO}:${IMAGE_TAG} \
+                        -t ${DOCKER_REPO}:latest \
+                        .
+                    """
                 }
             }
         }
@@ -92,7 +94,6 @@ pipeline {
         stage('Update Helm Repo') {
             steps {
                 dir('helm-repo-workspace') {
-
                     git(
                         branch: 'main',
                         credentialsId: 'jenkins-hostel',
@@ -106,15 +107,14 @@ pipeline {
                             passwordVariable: 'GIT_PASS'
                         )
                     ]) {
-
                         sh """
-                        sed -i 's|tag: .*|tag: ${IMAGE_TAG}|' api-gateway/values.yaml
+                        sed -i 's|tag: .*|tag: ${IMAGE_TAG}|' ${HELM_VALUES}
 
                         git config user.name "Jenkins"
                         git config user.email "jenkins@local"
 
-                        git add api-gateway/values.yaml
-                        git commit -m "Update api-gateway image to ${IMAGE_TAG}" || true
+                        git add ${HELM_VALUES}
+                        git commit -m "Update ${SERVICE_NAME} image to ${IMAGE_TAG}" || true
 
                         git remote set-url origin https://${GIT_USER}:${GIT_PASS}@github.com/candycandymee-bit/helm-repo.git
 
@@ -133,15 +133,11 @@ pipeline {
                 """
             }
         }
-
-        
     }
-
-    
 
     post {
         success {
-            echo 'Image successfully pushed to Docker Hub'
+            echo "${SERVICE_NAME} image successfully built and pushed + Helm updated"
         }
 
         failure {

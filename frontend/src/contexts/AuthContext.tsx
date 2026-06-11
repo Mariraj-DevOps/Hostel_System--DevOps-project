@@ -79,29 +79,35 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 };
 
   const login = async (email: string, password: string) => {
-  try {
-    const response = await fetch(`${API_BASE}/auth/login`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ email, password }),
-    });
+    try {
+      const response = await fetch(`${API_BASE}/auth/login`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email, password }),
+      });
 
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.error || 'Login failed');
+      if (!response.ok) {
+        let message = 'Login failed';
+        try {
+          const error = await response.json();
+          message = error.error || message;
+        } catch {
+          message = (await response.text()) || message;
+        }
+        throw new Error(message);
+      }
+
+      const { token, user } = await response.json();
+
+      localStorage.setItem('token', token);
+      setUser(user);
+    } catch (err) {
+      console.error('Login error:', err);
+      throw err;
     }
-
-    const { token, user } = await response.json();
-
-    localStorage.setItem('token', token);
-    setUser(user);
-  } catch (err) {
-    console.error('Login error:', err);
-    throw err;
-  }
-};
+  };
 
   const logout = () => {
     localStorage.removeItem('token');

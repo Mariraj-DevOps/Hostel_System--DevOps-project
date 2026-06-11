@@ -1,0 +1,26 @@
+# Paste this block into helm-repo/api-gateway/values.yaml
+# so ArgoCD keeps the settings after sync.
+#
+# env:
+#   - name: AUTH_SERVICE_URL
+#     value: "http://auth-auth-service:3002"
+#   - name: USER_SERVICE_URL
+#     value: "http://user-user-service:3003"
+#   - name: HOSTEL_SERVICE_URL
+#     value: "http://hostel-hostel-service:3004"
+#   - name: ATTENDANCE_REPORTS_SERVICE_URL
+#     value: "http://attendance-attendance-service:3005"
+#   - name: COMPLAINTS_SERVICE_URL
+#     value: "http://complaints-complaints-service:3006"
+
+env:
+  - name: AUTH_SERVICE_URL
+    value: "http://auth-auth-service:3002"
+  - name: USER_SERVICE_URL
+    value: "http://user-user-service:3003"
+  - name: HOSTEL_SERVICE_URL
+    value: "http://hostel-hostel-service:3004"
+  - name: ATTENDANCE_REPORTS_SERVICE_URL
+    value: "http://attendance-attendance-service:3005"
+  - name: COMPLAINTS_SERVICE_URL
+    value: "http://complaints-complaints-service:3006"
