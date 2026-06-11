@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { Building2, UserCheck, GraduationCap, Eye, EyeOff, Mail, Lock, Shield, User, Building } from 'lucide-react';
 
 const Login = () => {
   const { login } = useAuth();
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<'admin' | 'warden' | 'student'>('admin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -46,8 +48,14 @@ const Login = () => {
 
     try {
       await login(email, password);
+      navigate('/dashboard', { replace: true });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Login failed');
+      const message = err instanceof Error ? err.message : 'Login failed';
+      setError(
+        message === 'Failed to fetch'
+          ? 'Cannot reach the API. Hard-refresh the page (Ctrl+Shift+R) or clear browser cache.'
+          : message,
+      );
     } finally {
       setLoading(false);
     }

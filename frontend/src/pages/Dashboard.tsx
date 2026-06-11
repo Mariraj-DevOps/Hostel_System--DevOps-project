@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { API_BASE } from '../config';
+import { fetchJsonArray, fetchAttendanceSummary } from '../utils/apiHelpers';
 import { 
   Users, 
   Building2, 
@@ -55,24 +56,13 @@ const Dashboard = () => {
       };
 
       if (user?.role === 'ADMIN') {
-        const [studentsRes, hostelsRes, complaintsRes, wardensRes, attendanceRes] = await Promise.all([
-          fetch(`${API_BASE}/students`, { headers }),
-          fetch(`${API_BASE}/hostels`, { headers }),
-          fetch(`${API_BASE}/complaints`, { headers }),
-          fetch(`${API_BASE}/wardens`, { headers }),
-          fetch(`${API_BASE}/attendance/summary`, { headers })
+        const [students, hostels, complaintsArray, wardens, attendanceSummary] = await Promise.all([
+          fetchJsonArray(`${API_BASE}/students`, headers),
+          fetchJsonArray(`${API_BASE}/hostels`, headers),
+          fetchJsonArray(`${API_BASE}/complaints`, headers),
+          fetchJsonArray(`${API_BASE}/wardens`, headers),
+          fetchAttendanceSummary(`${API_BASE}/attendance/summary`, headers),
         ]);
-
-        const students = await studentsRes.json();
-        const hostels = await hostelsRes.json();
-        const complaints = await complaintsRes.json();
-        const wardens = await wardensRes.json();
-        const attendanceSummary = await attendanceRes.json();
-
-        // Handle case where complaints might be an object instead of array
-        const complaintsArray = Array.isArray(complaints) ? complaints : 
-                               complaints.complaints ? complaints.complaints : 
-                               complaints.data ? complaints.data : [];
 
         const totalRooms = hostels.reduce((sum, hostel) => sum + hostel.rooms.length, 0);
         const pendingComplaints = complaintsArray.filter(c => c.status === 'PENDING');
