@@ -8,9 +8,9 @@ import { SERVICES, PORTS } from '@hostel/shared/src/config/services.js';
 const app = express();
 const PORT = PORTS.API_GATEWAY;
 
-// Middleware
+// Middleware — do NOT use express.json() here; it consumes the request body
+// and breaks POST/PUT proxying to upstream services.
 app.use(cors());
-app.use(express.json());
 
 /**
  * Health check
