@@ -2,8 +2,10 @@
  * Application Configuration
  */
 
+// Default /api = same-origin via nginx proxy (hostel.local/api → api-gateway).
+// Override at build time: VITE_API_BASE=http://api.local/api
 export const API_BASE =
-  import.meta.env.VITE_API_BASE || 'http://api.local/api';
+  import.meta.env.VITE_API_BASE || '/api';
 
 export const config = {
   api: {
