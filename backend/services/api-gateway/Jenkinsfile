@@ -35,7 +35,7 @@ pipeline {
 
                     if (!changedFiles.contains("backend/services/api-gateway/")) {
                         currentBuild.result = 'NOT_BUILT'
-                        error("No auth-service changes detected")
+                        error("No api-gateway changes detected")
                     }
                 }
             }
@@ -52,9 +52,10 @@ pipeline {
 
         stage('Build Docker Image') {
             steps {
-                dir('backend/services/api-gateway/') {
+                dir('backend') {
                 sh """
                 docker build \
+                -f services/api-gateway/Dockerfile \
                 -t ${DOCKER_REPO}:${IMAGE_TAG} \
                 -t ${DOCKER_REPO}:latest \
                 .

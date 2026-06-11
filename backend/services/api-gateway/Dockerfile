@@ -1,27 +1,24 @@
-# API Gateway Dockerfile (PRODUCTION READY)
+# API Gateway Dockerfile
+# Build from backend root:
+#   docker build -f services/api-gateway/Dockerfile -t api-gateway:latest .
 
-FROM node:20-alpine
+FROM node:22-alpine
 
-# Set working directory
-WORKDIR /app
-
-# Install dependencies for native builds (sometimes needed for Prisma/shared)
 RUN apk add --no-cache libc6-compat
 
-# Copy package files first (better caching)
-COPY package*.json ./
+WORKDIR /app
 
-# Install dependencies (including shared workspace)
-RUN npm install
+# Monorepo shared package (service registry + ports)
+COPY shared ./shared/
 
-# Copy all source code (including shared + prisma if needed at build time)
-COPY . .
+# API Gateway service
+COPY services/api-gateway/package*.json ./services/api-gateway/
+COPY services/api-gateway/server.js ./services/api-gateway/
 
-# If shared is a local workspace, ensure it builds (optional safety)
-# RUN npm run build (only if you have build step)
+WORKDIR /app/services/api-gateway
 
-# Expose API Gateway port
+RUN npm install --omit=dev
+
 EXPOSE 3001
 
-# Start server
 CMD ["node", "server.js"]

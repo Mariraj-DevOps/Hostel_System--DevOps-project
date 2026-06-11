@@ -2,7 +2,8 @@
 import express from 'express';
 import cors from 'cors';
 import { createProxyMiddleware } from 'http-proxy-middleware';
-import { SERVICES, PORTS } from '@hostel/shared';
+// Import config only — avoids loading Prisma from the shared package barrel export
+import { SERVICES, PORTS } from '@hostel/shared/src/config/services.js';
 
 const app = express();
 const PORT = PORTS.API_GATEWAY;
